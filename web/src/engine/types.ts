@@ -36,6 +36,14 @@ export interface Kpis {
   numSimulations: number;
 }
 
+export interface TaxBucketBalances {
+  preTax: number;
+  roth: number;
+  taxable: number;
+  taxExempt: number;
+  other: number;
+}
+
 export interface CashFlowRow {
   year: number;
   primaryAge: number;
@@ -46,6 +54,7 @@ export interface CashFlowRow {
   netWorth: number;
   netCashFlow: number;
   accessibleSpendingBalance?: number | null;
+  restrictedSpendingBalance?: number | null;
   accessShortfall?: number | null;
   plannedExpenses?: number;
   spendingCut?: number;
@@ -55,6 +64,21 @@ export interface CashFlowRow {
   adjustedSpendingMet?: boolean;
   plannedSpendingMet?: boolean;
   accountAccessMet?: boolean | null;
+  balancesByTreatment?: TaxBucketBalances;
+  totalAssets?: number;
+  totalLiabilities?: number;
+  withdrawals?: number;
+  contributions?: number;
+  incomeBySource?: Record<string, number>;
+  expensesByCategory?: Record<string, number>;
+  magiNominal?: number;
+  ordinaryIncomeNominal?: number;
+  qualifiedDividendsNominal?: number;
+  capitalGainsNominal?: number;
+  acaSubsidy?: number;
+  filingStatus?: string;
+  estateTax?: number;
+  netWorthAfterEstate?: number | null;
 }
 
 export interface McPercentilePoint {
@@ -102,30 +126,30 @@ export interface GoalOutcomes {
 }
 
 export interface RunMetadata {
-	schema_version: 1;
-	model_version: string;
-	effective_seed: number;
-	method: string;
-	scenario: string;
-	simulations: number;
-	mortality_mode: string;
-	config_fingerprint?: string;
-	fingerprint_kind?: string;
-	rules_provenance?: {
-		catalog_version?: string;
-		packs?: Record<string, unknown>;
-		effective_years?: Record<
-			string,
-			{
-				tax?: { status?: string; base_year?: number; source_status?: string };
-				contributions?: {
-					status?: string;
-					fields?: Record<string, { status?: string; base_year?: number }>;
-				};
-				fallback_inflation?: number;
-			}
-		>;
-	};
+  schema_version: 1;
+  model_version: string;
+  effective_seed: number;
+  method: string;
+  scenario: string;
+  simulations: number;
+  mortality_mode: string;
+  config_fingerprint?: string;
+  fingerprint_kind?: string;
+  rules_provenance?: {
+    catalog_version?: string;
+    packs?: Record<string, unknown>;
+    effective_years?: Record<
+      string,
+      {
+        tax?: { status?: string; base_year?: number; source_status?: string };
+        contributions?: {
+          status?: string;
+          fields?: Record<string, { status?: string; base_year?: number }>;
+        };
+        fallback_inflation?: number;
+      }
+    >;
+  };
 }
 
 export interface RunResult {

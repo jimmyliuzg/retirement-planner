@@ -1,8 +1,8 @@
-import { fmtMoney } from "../lib/format";
-import { nearestIndex, useElementWidth, xTickIndices } from "../lib/chart-utils";
-import { useState } from "preact/hooks";
-import { ChartTooltip } from "./chart-tooltip";
 import type { CashFlowRow } from "@engine";
+import { useState } from "preact/hooks";
+import { nearestIndex, useElementWidth, xTickIndices } from "../lib/chart-utils";
+import { fmtMoney } from "../lib/format";
+import { ChartTooltip } from "./chart-tooltip";
 
 interface CashFlowChartProps {
   rows: CashFlowRow[];
@@ -62,9 +62,11 @@ export function CashFlowChart({ rows, retirementYear }: CashFlowChartProps) {
   const nwHi = nwMax + nwPad;
   const yNw = (v: number) => nwTop + nwH - ((v - nwLo) / (nwHi - nwLo)) * nwH;
 
-  let nwPath = `M ${xAt(0)} ${yNw(rows[0]!.netWorth)}`;
+  const firstRow = rows[0];
+  let nwPath = firstRow ? `M ${xAt(0)} ${yNw(firstRow.netWorth)}` : "";
   for (let i = 1; i < rows.length; i++) {
-    nwPath += ` L ${xAt(i)} ${yNw(rows[i]!.netWorth)}`;
+    const row = rows[i];
+    if (row) nwPath += ` L ${xAt(i)} ${yNw(row.netWorth)}`;
   }
 
   const cfTicks = [hi, 0, lo];
@@ -107,16 +109,42 @@ export function CashFlowChart({ rows, retirementYear }: CashFlowChartProps) {
         role="img"
         aria-label={`Cash flow and net worth, ${rows.length} years. Focus and use left arrow and right arrow keys to inspect individual years.`}
         class="chart"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Interactive keyboard cursor lets keyboard users inspect individual years.
         tabIndex={0}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setCursor(null)}
         onKeyDown={onKeyDown}
         onBlur={() => setCursor(null)}
       >
-        {[{ year: retirementYear, label: "Retirement" }, { year: rows.find(row => row.adjustedSpendingMet === false)?.year, label: "First gap" }].filter(marker => marker.year !== undefined).map(marker => {
-          const index = rows.findIndex(row => row.year === marker.year);
-          return index < 0 ? null : <g key={marker.label}><line x1={xAt(index)} x2={xAt(index)} y1={M.top} y2={H - M.bottom} stroke="currentColor" stroke-dasharray="4 4" opacity="0.5" /><text x={xAt(index)} y={M.top + (marker.label === "Retirement" ? 12 : 26)} text-anchor="middle" font-size="11">{marker.label}</text></g>;
-        })}
+        {[
+          { year: retirementYear, label: "Retirement" },
+          { year: rows.find((row) => row.adjustedSpendingMet === false)?.year, label: "First gap" },
+        ]
+          .filter((marker) => marker.year !== undefined)
+          .map((marker) => {
+            const index = rows.findIndex((row) => row.year === marker.year);
+            return index < 0 ? null : (
+              <g key={marker.label}>
+                <line
+                  x1={xAt(index)}
+                  x2={xAt(index)}
+                  y1={M.top}
+                  y2={H - M.bottom}
+                  stroke="currentColor"
+                  stroke-dasharray="4 4"
+                  opacity="0.5"
+                />
+                <text
+                  x={xAt(index)}
+                  y={M.top + (marker.label === "Retirement" ? 12 : 26)}
+                  text-anchor="middle"
+                  font-size="11"
+                >
+                  {marker.label}
+                </text>
+              </g>
+            );
+          })}
         {/* Top panel: diverging cash flow */}
         <g>
           {cfTicks.map((v) => (
@@ -219,11 +247,11 @@ export function CashFlowChart({ rows, retirementYear }: CashFlowChartProps) {
         </g>
 
         {/* Cursor: guide line + dots on the read series */}
-        {cur && (
-          <g aria-hidden="true">
-            <line x1={xAt(idx!)} x2={xAt(idx!)} y1={M.top} y2={H - M.bottom} class="chart-guide" />
-            <circle cx={xAt(idx!)} cy={yCf(cur.income)} r="3" fill="var(--series-income)" />
-            <circle cx={xAt(idx!)} cy={yNw(cur.netWorth)} r="3" fill="var(--series-networth)" />
+        {cur && idx !== null && (
+          <g>
+            <line x1={xAt(idx)} x2={xAt(idx)} y1={M.top} y2={H - M.bottom} class="chart-guide" />
+            <circle cx={xAt(idx)} cy={yCf(cur.income)} r="3" fill="var(--series-income)" />
+            <circle cx={xAt(idx)} cy={yNw(cur.netWorth)} r="3" fill="var(--series-networth)" />
           </g>
         )}
 
@@ -249,7 +277,19 @@ export function CashFlowChart({ rows, retirementYear }: CashFlowChartProps) {
           rows={[
             { label: "Income", value: fmtMoney(cur.income), color: "var(--series-income)" },
             { label: "Spending", value: fmtMoney(cur.expenses), color: "var(--series-expenses)" },
+            ...(cur.spendingCut && cur.spendingCut > 0
+              ? [{ label: "Spending cut", value: fmtMoney(cur.spendingCut), color: "var(--warn)" }]
+              : []),
             { label: "Taxes", value: fmtMoney(cur.taxes), color: "var(--series-taxes)" },
+            ...(cur.fundingShortfall && cur.fundingShortfall > 0
+              ? [
+                  {
+                    label: "Unmet funding",
+                    value: fmtMoney(cur.fundingShortfall),
+                    color: "var(--bad)",
+                  },
+                ]
+              : []),
             { label: "Net cash flow", value: fmtMoney(cur.netCashFlow) },
             { label: "Net worth", value: fmtMoney(cur.netWorth) },
           ]}

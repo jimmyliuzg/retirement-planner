@@ -41,6 +41,9 @@ jobs:
       - name: Install web deps
         working-directory: web
         run: npm ci
+      - name: Biome lint and format check
+        working-directory: web
+        run: npm run lint
       - name: Typecheck
         working-directory: web
         run: npx tsc -b --pretty

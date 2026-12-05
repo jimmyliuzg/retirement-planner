@@ -6,7 +6,11 @@ import { App } from "../src/app";
 
 let host: HTMLDivElement | null = null;
 afterEach(() => {
-  if (host) { act(() => render(null, host!)); host.remove(); host = null; }
+  if (host) {
+    act(() => render(null, host!));
+    host.remove();
+    host = null;
+  }
   document.querySelector(".skip-link")?.remove();
   window.location.hash = "";
   sessionStorage.clear();
@@ -15,9 +19,12 @@ afterEach(() => {
 it("focuses main content without changing the viewer hash or losing its route", () => {
   window.location.hash = "#/review";
   const skip = document.createElement("a");
-  skip.className = "skip-link"; skip.href = "#main-content"; skip.textContent = "Skip to content";
+  skip.className = "skip-link";
+  skip.href = "#main-content";
+  skip.textContent = "Skip to content";
   document.body.append(skip);
-  host = document.createElement("div"); document.body.append(host);
+  host = document.createElement("div");
+  document.body.append(host);
   act(() => render(h(App, {}), host!));
   act(() => skip.click());
   expect(window.location.hash).toBe("#/review");

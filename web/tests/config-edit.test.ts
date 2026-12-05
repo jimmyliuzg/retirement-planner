@@ -5,7 +5,10 @@ describe("setPath / getPath", () => {
   const base = {
     name: "demo",
     economic: { inflation: 0.025, medical_inflation: 0.04 },
-    accounts: [{ id: "a", balance: 100 }, { id: "b", balance: 200 }],
+    accounts: [
+      { id: "a", balance: 100 },
+      { id: "b", balance: 200 },
+    ],
   };
 
   it("reads a top-level key", () => {

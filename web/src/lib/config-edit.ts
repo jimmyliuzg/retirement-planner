@@ -12,7 +12,8 @@ export function setPath(obj: unknown, path: string, value: unknown): unknown {
 
   let cur: unknown = root;
   for (let i = 0; i < parts.length - 1; i++) {
-    const k = parts[i]!;
+    const k = parts[i];
+    if (k === undefined) continue;
     const next = cur as Record<string, unknown> | unknown[];
     const child = Array.isArray(next) ? next[Number(k)] : next[k];
     const cloned = Array.isArray(child) ? [...child] : { ...(child as Record<string, unknown>) };
@@ -23,7 +24,8 @@ export function setPath(obj: unknown, path: string, value: unknown): unknown {
     }
     cur = cloned;
   }
-  const last = parts[parts.length - 1]!;
+  const last = parts[parts.length - 1];
+  if (last === undefined) return root;
   if (Array.isArray(cur)) {
     cur[Number(last)] = value;
   } else {

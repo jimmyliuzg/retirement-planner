@@ -1,0 +1,170 @@
+{
+  "name": "Sample Plan — Early Retirement Bridge at 50 (Fictional)",
+  "description": "Completely fabricated early-retirement scenario illustrating penalty-free taxable and Roth bridge withdrawals before age 59.5 alongside scheduled Roth conversions.",
+  "start_year": 2027,
+  "balance_date": "2027-01-01",
+  "primary": {
+    "name": "Person A (Sample)",
+    "birth_date": "1985-01-01",
+    "retirement_date": "2035-01-01",
+    "longevity_age": 95
+  },
+  "spouse": {
+    "name": "Person B (Sample)",
+    "birth_date": "1986-01-01",
+    "retirement_date": "2036-01-01",
+    "longevity_age": 95
+  },
+  "economic": {
+    "inflation": 0.025,
+    "medical_inflation": 0.045,
+    "housing_appreciation": 0.03,
+    "equity_real_return": 0.06,
+    "bond_real_return": 0.02
+  },
+  "accounts": [
+    {
+      "id": "cash_reserve",
+      "name": "Cash Reserve",
+      "type": "checking",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "asset_class": "cash",
+      "balance": 80000,
+      "cost_basis": 80000,
+      "investment_income_profile": "cash"
+    },
+    {
+      "id": "taxable_bridge",
+      "name": "Taxable Bridge Brokerage",
+      "type": "brokerage",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "balance": 750000,
+      "cost_basis": 520000,
+      "investment_income_profile": "stock_index",
+      "contribution_priority": 3,
+      "annual_contribution_cap": 0
+    },
+    {
+      "id": "401k_a",
+      "name": "401(k) — Person A",
+      "type": "401k",
+      "tax_treatment": "pre_tax",
+      "owner": "primary",
+      "balance": 680000,
+      "contribution_priority": 1,
+      "annual_contribution_cap": 23500
+    },
+    {
+      "id": "401k_b",
+      "name": "401(k) — Person B",
+      "type": "401k",
+      "tax_treatment": "pre_tax",
+      "owner": "spouse",
+      "balance": 490000,
+      "contribution_priority": 2,
+      "annual_contribution_cap": 23500
+    },
+    {
+      "id": "roth_a",
+      "name": "Roth IRA — Person A",
+      "type": "roth_ira",
+      "tax_treatment": "roth",
+      "owner": "primary",
+      "balance": 190000,
+      "roth_contribution_basis": 110000,
+      "roth_first_contribution_year": 2015
+    }
+  ],
+  "savings_order": ["401k_a", "401k_b", "taxable_bridge"],
+  "surplus_account_id": "taxable_bridge",
+  "income_streams": [
+    {
+      "id": "wages_a",
+      "name": "Wages — Person A",
+      "owner": "primary",
+      "monthly_amount": 15000,
+      "start_date": "2027-01-01",
+      "end_date": "2035-01-01",
+      "growth_rate": 0.015,
+      "is_w2": true
+    },
+    {
+      "id": "wages_b",
+      "name": "Wages — Person B",
+      "owner": "spouse",
+      "monthly_amount": 12000,
+      "start_date": "2027-01-01",
+      "end_date": "2036-01-01",
+      "growth_rate": 0.015,
+      "is_w2": true
+    }
+  ],
+  "expenses": [
+    {
+      "id": "essential_living",
+      "name": "Core Household Spending",
+      "monthly_amount": 6000,
+      "start_date": "2027-01-01",
+      "end_date": "2081-12-31",
+      "category": "general",
+      "is_must_spend": true,
+      "min_reduction": 0
+    },
+    {
+      "id": "early_healthcare",
+      "name": "Health Insurance & Medical",
+      "monthly_amount": 1300,
+      "start_date": "2027-01-01",
+      "end_date": "2081-12-31",
+      "category": "medical",
+      "is_must_spend": true,
+      "min_reduction": 0
+    },
+    {
+      "id": "travel_flex",
+      "name": "Flexible Travel & Leisure",
+      "monthly_amount": 1700,
+      "start_date": "2027-01-01",
+      "end_date": "2081-12-31",
+      "category": "travel",
+      "is_must_spend": false,
+      "min_reduction": 0.75
+    }
+  ],
+  "roth_conversions": [
+    {
+      "id": "roth_ladder_a",
+      "name": "Early Retirement Roth Ladder",
+      "source_account": "401k_a",
+      "target_account": "roth_a",
+      "start_date": "2036-01-01",
+      "end_date": "2041-12-31",
+      "annual_amount": 55000
+    }
+  ],
+  "social_security": {
+    "primary_benefit_at_67": 2400,
+    "primary_claiming_age": 70,
+    "spouse_benefit_at_67": 2100,
+    "spouse_claiming_age": 67
+  },
+  "glidepath": {
+    "equity_by_age": {
+      "40": 0.85,
+      "50": 0.65,
+      "65": 0.6,
+      "85": 0.5
+    },
+    "pre_retirement_years": 5,
+    "post_retirement_years": 5,
+    "tent_equity_pct": 0.55,
+    "tent_ramp_years": 5
+  },
+  "withdrawal_strategy": "guardrails",
+  "withdrawal_access_policy": "penalty_free",
+  "monetary_convention": "real",
+  "legacy_goal": 250000,
+  "state": "CA"
+}

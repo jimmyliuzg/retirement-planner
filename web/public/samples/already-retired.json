@@ -1,0 +1,125 @@
+{
+  "name": "Sample Plan — Already Retired Drawdown (Fictional)",
+  "description": "Completely fabricated single-retiree drawdown scenario starting at age 67 with Social Security, required minimum distributions, and flexible spending guardrails.",
+  "start_year": 2027,
+  "balance_date": "2027-01-01",
+  "primary": {
+    "name": "Retiree (Sample)",
+    "birth_date": "1960-01-01",
+    "retirement_date": "2027-01-01",
+    "longevity_age": 94
+  },
+  "spouse": null,
+  "economic": {
+    "inflation": 0.025,
+    "medical_inflation": 0.045,
+    "housing_appreciation": 0.03,
+    "equity_real_return": 0.055,
+    "bond_real_return": 0.022
+  },
+  "accounts": [
+    {
+      "id": "cash_bucket",
+      "name": "Checking & CDs",
+      "type": "checking",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "asset_class": "cash",
+      "balance": 90000,
+      "cost_basis": 90000,
+      "investment_income_profile": "cash"
+    },
+    {
+      "id": "brokerage_drawdown",
+      "name": "Taxable Brokerage",
+      "type": "brokerage",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "balance": 320000,
+      "cost_basis": 210000,
+      "investment_income_profile": "balanced"
+    },
+    {
+      "id": "trad_ira_main",
+      "name": "Rollover Traditional IRA",
+      "type": "trad_ira",
+      "tax_treatment": "pre_tax",
+      "owner": "primary",
+      "balance": 780000
+    },
+    {
+      "id": "roth_ira_main",
+      "name": "Roth IRA",
+      "type": "roth_ira",
+      "tax_treatment": "roth",
+      "owner": "primary",
+      "balance": 180000,
+      "roth_contribution_basis": 85000,
+      "roth_first_contribution_year": 2010
+    }
+  ],
+  "surplus_account_id": "cash_bucket",
+  "income_streams": [],
+  "expenses": [
+    {
+      "id": "core_living",
+      "name": "Essential Living & Housing",
+      "monthly_amount": 4400,
+      "start_date": "2027-01-01",
+      "end_date": "2054-12-31",
+      "category": "general",
+      "is_must_spend": true,
+      "min_reduction": 0
+    },
+    {
+      "id": "medicare_medical",
+      "name": "Medicare & Out-of-Pocket Care",
+      "monthly_amount": 850,
+      "start_date": "2027-01-01",
+      "end_date": "2054-12-31",
+      "category": "medical",
+      "is_must_spend": true,
+      "min_reduction": 0
+    },
+    {
+      "id": "travel_gifts",
+      "name": "Travel, Family & Gifts",
+      "monthly_amount": 1250,
+      "start_date": "2027-01-01",
+      "end_date": "2054-12-31",
+      "category": "travel",
+      "is_must_spend": false,
+      "min_reduction": 0.7
+    }
+  ],
+  "age_events": [
+    {
+      "trigger_age": 80,
+      "expense_id": "medicare_medical",
+      "new_monthly_amount": 1800,
+      "duration_years": -1
+    }
+  ],
+  "social_security": {
+    "primary_benefit_at_67": 2950,
+    "primary_claiming_age": 67,
+    "spouse_benefit_at_67": 0,
+    "spouse_claiming_age": 67
+  },
+  "glidepath": {
+    "equity_by_age": {
+      "65": 0.55,
+      "75": 0.45,
+      "90": 0.4
+    },
+    "pre_retirement_years": 3,
+    "post_retirement_years": 3,
+    "tent_equity_pct": 0.45,
+    "tent_ramp_years": 3
+  },
+  "withdrawal_strategy": "guardrails",
+  "withdrawal_access_policy": "penalty_free",
+  "monetary_convention": "real",
+  "legacy_goal": 200000,
+  "state": "CA"
+}

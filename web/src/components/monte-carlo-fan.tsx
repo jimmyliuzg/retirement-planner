@@ -1,80 +1,97 @@
-import { fmtMoney } from "../lib/format";
-import { nearestIndex, useElementWidth, xTickIndices } from "../lib/chart-utils";
+import type { CashFlowRow, McPercentilePoint, McResult } from "@engine";
 import { useState } from "preact/hooks";
+import { nearestIndex, useElementWidth, xTickIndices } from "../lib/chart-utils";
+import { fmtMoney } from "../lib/format";
 import { ChartTooltip } from "./chart-tooltip";
-import type { CashFlowRow, McResult, McPercentilePoint } from "@engine";
 
 interface MonteCarloFanProps {
   percentiles: McResult["percentiles"];
   cashFlow: CashFlowRow[];
   medianFinal: number;
   yearlyPercentiles?: McPercentilePoint[];
+  retirementYear?: number;
+  legacyGoal?: number;
+  baselinePercentiles?: McPercentilePoint[];
 }
 
-const H = 240;
-const M = { top: 16, right: 16, bottom: 28, left: 56 };
+const H = 264;
+const M = { top: 20, right: 16, bottom: 28, left: 60 };
 
 /**
  * Fan chart: p10/p25/p50/p75/p90 net-worth bands across the horizon
- * plus the deterministic net-worth line. Pixel-space SVG (1:1 width/
- * height attrs) with hover/keyboard cursor readout; falls back to a
- * final-year vertical line when the engine returns no yearly
- * percentiles.
+ * plus deterministic net worth, retirement marker, legacy target line,
+ * and optional baseline median overlay.
  */
 export function MonteCarloFan({
   percentiles,
   cashFlow,
   medianFinal,
   yearlyPercentiles = [],
+  retirementYear,
+  legacyGoal,
+  baselinePercentiles = [],
 }: MonteCarloFanProps) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(880);
   const [cursor, setCursor] = useState<number | null>(null);
 
   if (cashFlow.length === 0) return <p class="muted">no rows</p>;
 
-  const allValues =
-    yearlyPercentiles.length > 0
-      ? [...yearlyPercentiles.flatMap((p) => [p.p10, p.p25, p.p50, p.p75, p.p90]), ...cashFlow.map((r) => r.netWorth)]
-      : cashFlow.map((r) => r.netWorth);
+  const allValues = [
+    ...cashFlow.map((r) => r.netWorth),
+    ...yearlyPercentiles.flatMap((p) => [p.p10, p.p25, p.p50, p.p75, p.p90]),
+    ...baselinePercentiles.map((p) => p.p50),
+    ...(legacyGoal && legacyGoal > 0 ? [legacyGoal] : []),
+  ];
   const minY = Math.min(...allValues, 0);
   const maxY = Math.max(...allValues, 1);
-  const pad = (maxY - minY) * 0.05;
-  const lo = minY - pad;
+  const pad = (maxY - minY) * 0.06;
+  const lo = minY - pad * 0.4;
   const hi = maxY + pad;
 
   const innerW = width - M.left - M.right;
   const innerH = H - M.top - M.bottom;
 
-  // Band scale: row i centered in its slot — matches the cash-flow chart.
   const groupW = innerW / cashFlow.length;
   const xAt = (i: number) => M.left + (i + 0.5) * groupW;
   const yAt = (v: number) => M.top + innerH - ((v - lo) / (hi - lo)) * innerH;
 
-  const line = (key: keyof McPercentilePoint) => {
-    if (yearlyPercentiles.length === 0) return "";
-    let d = `M ${xAt(0)} ${yAt(yearlyPercentiles[0]![key] as number)}`;
-    for (let i = 1; i < yearlyPercentiles.length; i++) {
-      d += ` L ${xAt(i)} ${yAt(yearlyPercentiles[i]![key] as number)}`;
+  const lineFrom = (points: McPercentilePoint[], key: keyof McPercentilePoint) => {
+    const first = points[0];
+    if (!first) return "";
+    let d = `M ${xAt(0)} ${yAt(first[key] as number)}`;
+    const limit = Math.min(points.length, cashFlow.length);
+    for (let i = 1; i < limit; i++) {
+      const point = points[i];
+      if (point) d += ` L ${xAt(i)} ${yAt(point[key] as number)}`;
     }
     return d;
   };
 
   const band = (upper: keyof McPercentilePoint, lower: keyof McPercentilePoint) => {
-    if (yearlyPercentiles.length === 0) return "";
-    let d = `M ${xAt(0)} ${yAt(yearlyPercentiles[0]![upper] as number)}`;
-    for (let i = 1; i < yearlyPercentiles.length; i++) {
-      d += ` L ${xAt(i)} ${yAt(yearlyPercentiles[i]![upper] as number)}`;
+    const first = yearlyPercentiles[0];
+    if (!first) return "";
+    const limit = Math.min(yearlyPercentiles.length, cashFlow.length);
+    let d = `M ${xAt(0)} ${yAt(first[upper] as number)}`;
+    for (let i = 1; i < limit; i++) {
+      const point = yearlyPercentiles[i];
+      if (point) d += ` L ${xAt(i)} ${yAt(point[upper] as number)}`;
     }
-    for (let i = yearlyPercentiles.length - 1; i >= 0; i--) {
-      d += ` L ${xAt(i)} ${yAt(yearlyPercentiles[i]![lower] as number)}`;
+    for (let i = limit - 1; i >= 0; i--) {
+      const point = yearlyPercentiles[i];
+      if (point) d += ` L ${xAt(i)} ${yAt(point[lower] as number)}`;
     }
     return `${d} Z`;
   };
 
-  let nwPath = `M ${xAt(0)} ${yAt(cashFlow[0]!.netWorth)}`;
+  const firstRow = cashFlow[0];
+  let nwPath = firstRow ? `M ${xAt(0)} ${yAt(firstRow.netWorth)}` : "";
   for (let i = 1; i < cashFlow.length; i++) {
-    nwPath += ` L ${xAt(i)} ${yAt(cashFlow[i]!.netWorth)}`;
+    const row = cashFlow[i];
+    if (row) nwPath += ` L ${xAt(i)} ${yAt(row.netWorth)}`;
   }
+
+  const retirementIndex =
+    retirementYear !== undefined ? cashFlow.findIndex((r) => r.year === retirementYear) : -1;
 
   const yTicks = [lo, lo + (hi - lo) / 2, hi];
   const xTicks = xTickIndices(cashFlow.length, innerW);
@@ -82,6 +99,7 @@ export function MonteCarloFan({
   const idx = cursor;
   const cur = idx !== null ? cashFlow[idx] : undefined;
   const curPct = idx !== null ? yearlyPercentiles[idx] : undefined;
+  const curBase = idx !== null ? baselinePercentiles[idx] : undefined;
 
   function onPointerMove(e: PointerEvent) {
     const rect = (e.currentTarget as SVGElement).getBoundingClientRect();
@@ -116,6 +134,7 @@ export function MonteCarloFan({
         role="img"
         aria-label={`Monte Carlo net-worth percentiles, ${cashFlow.length} years. Focus and use left arrow and right arrow keys to inspect individual years.`}
         class="chart"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Interactive keyboard cursor lets keyboard users inspect individual years.
         tabIndex={0}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setCursor(null)}
@@ -136,12 +155,62 @@ export function MonteCarloFan({
           ))}
         </g>
 
+        {retirementIndex >= 0 && (
+          <g>
+            <line
+              x1={xAt(retirementIndex)}
+              x2={xAt(retirementIndex)}
+              y1={M.top}
+              y2={H - M.bottom}
+              stroke="currentColor"
+              stroke-dasharray="4 4"
+              opacity="0.45"
+            />
+            <text
+              x={xAt(retirementIndex)}
+              y={M.top - 5}
+              text-anchor="middle"
+              font-size="10"
+              fill="currentColor"
+            >
+              Retirement
+            </text>
+          </g>
+        )}
+
+        {legacyGoal !== undefined && legacyGoal > 0 && (
+          <g>
+            <line
+              x1={M.left}
+              x2={width - M.right}
+              y1={yAt(legacyGoal)}
+              y2={yAt(legacyGoal)}
+              stroke="var(--good)"
+              stroke-dasharray="3 3"
+              opacity="0.7"
+            />
+            <text
+              x={width - M.right - 4}
+              y={yAt(legacyGoal) - 4}
+              text-anchor="end"
+              font-size="10"
+              fill="var(--good)"
+            >
+              Legacy target ({fmtMoney(legacyGoal)})
+            </text>
+          </g>
+        )}
+
         {yearlyPercentiles.length > 0 && (
           <>
             <path d={band("p90", "p10")} class="series series--fan-outer" />
             <path d={band("p75", "p25")} class="series series--fan-inner" />
-            <path d={line("p50")} class="series series--fan-median" />
+            <path d={lineFrom(yearlyPercentiles, "p50")} class="series series--fan-median" />
           </>
+        )}
+
+        {baselinePercentiles.length > 0 && (
+          <path d={lineFrom(baselinePercentiles, "p50")} class="series series--baseline-median" />
         )}
 
         <path d={nwPath} class="series series--networth" fill="none" />
@@ -166,19 +235,26 @@ export function MonteCarloFan({
         )}
 
         {/* Cursor: guide + dots on median and deterministic line */}
-        {cur && (
-          <g aria-hidden="true">
-            <line x1={xAt(idx!)} x2={xAt(idx!)} y1={M.top} y2={H - M.bottom} class="chart-guide" />
-            <circle cx={xAt(idx!)} cy={yAt(cur.netWorth)} r="3" fill="var(--series-networth)" />
+        {cur && idx !== null && (
+          <g>
+            <line x1={xAt(idx)} x2={xAt(idx)} y1={M.top} y2={H - M.bottom} class="chart-guide" />
+            <circle cx={xAt(idx)} cy={yAt(cur.netWorth)} r="3" fill="var(--series-networth)" />
             {curPct && (
-              <circle cx={xAt(idx!)} cy={yAt(curPct.p50)} r="3" fill="var(--series-fan-median)" />
+              <circle cx={xAt(idx)} cy={yAt(curPct.p50)} r="3" fill="var(--series-fan-median)" />
             )}
           </g>
         )}
 
         <g class="axis axis--y">
           {yTicks.map((v) => (
-            <text key={v} x={M.left - 6} y={yAt(v) + 3} text-anchor="end" font-size="10">
+            <text
+              key={v}
+              x={M.left - 6}
+              y={yAt(v) + 3}
+              text-anchor="end"
+              font-size="10"
+              fill="currentColor"
+            >
               {fmtMoney(v)}
             </text>
           ))}
@@ -188,7 +264,14 @@ export function MonteCarloFan({
             const row = cashFlow[i];
             if (!row) return null;
             return (
-              <text key={i} x={xAt(i)} y={H - 8} text-anchor="middle" font-size="10">
+              <text
+                key={i}
+                x={xAt(i)}
+                y={H - 8}
+                text-anchor="middle"
+                font-size="10"
+                fill="currentColor"
+              >
                 {row.year}
               </text>
             );
@@ -203,17 +286,32 @@ export function MonteCarloFan({
           title={`${cur.year} · age ${cur.primaryAge}`}
           rows={[
             ...(curPct
-              ? ([
+              ? [
                   { label: "P90 net worth", value: fmtMoney(curPct.p90) },
+                  { label: "P75 net worth", value: fmtMoney(curPct.p75) },
                   {
                     label: "Median (P50)",
                     value: fmtMoney(curPct.p50),
                     color: "var(--series-fan-median)",
                   },
+                  { label: "P25 net worth", value: fmtMoney(curPct.p25) },
                   { label: "P10 net worth", value: fmtMoney(curPct.p10) },
-                ] as const)
+                ]
               : []),
-            { label: "Deterministic", value: fmtMoney(cur.netWorth) },
+            ...(curBase
+              ? [
+                  {
+                    label: "Baseline median",
+                    value: fmtMoney(curBase.p50),
+                    color: "var(--warn-line)",
+                  },
+                ]
+              : []),
+            {
+              label: "Deterministic",
+              value: fmtMoney(cur.netWorth),
+              color: "var(--series-networth)",
+            },
           ]}
         />
       )}

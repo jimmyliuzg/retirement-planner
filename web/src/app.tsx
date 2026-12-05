@@ -1,18 +1,16 @@
 import { useEffect, useState } from "preact/hooks";
 import { TopBar } from "./components/top-bar";
+import { rememberedPlan } from "./lib/drafts";
 import { Landing } from "./pages/landing";
 import { Viewer } from "./pages/viewer";
 import { Wizard } from "./pages/wizard";
 
 /**
- * Tiny client-side router. v1 has three routes:
- *   - landing:  /             (no hash, or empty hash)
- *   - viewer:   /#/review     (hash-routed so static hosts without
- *                              SPA fallback still work)
+ * Tiny client-side router. Three hash-routed views so static hosts
+ * (e.g. GitHub Pages) work without SPA rewrite configuration:
+ *   - landing:  / or #/
+ *   - viewer:   /#/review
  *   - wizard:   /#/wizard
- *
- * Hash routing was chosen deliberately so the site can deploy to any
- * static host without configuring a rewrite to index.html.
  */
 function getRoute(): "landing" | "viewer" | "wizard" {
   const hash = window.location.hash.replace(/^#\/?/, "");
@@ -21,11 +19,23 @@ function getRoute(): "landing" | "viewer" | "wizard" {
   return "landing";
 }
 
+function detectSavedDraft(): boolean {
+  try {
+    return Boolean(sessionStorage.getItem("mantissa:config") || rememberedPlan());
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState(getRoute());
+  const [hasDraft, setHasDraft] = useState(detectSavedDraft);
 
   useEffect(() => {
-    const onHash = () => setRoute(getRoute());
+    const onHash = () => {
+      setRoute(getRoute());
+      setHasDraft(detectSavedDraft());
+    };
     const skip = document.querySelector<HTMLAnchorElement>(".skip-link");
     const focusMain = (event: Event) => {
       event.preventDefault();
@@ -41,7 +51,7 @@ export function App() {
 
   return (
     <div class="app">
-      <TopBar />
+      <TopBar route={route} hasDraft={hasDraft} />
       <main id="main-content" tabIndex={-1}>
         {route === "landing" && (
           <Landing
@@ -53,14 +63,15 @@ export function App() {
         {route === "wizard" && <Wizard />}
       </main>
       <footer>
-        <span>Mantissa · Plan Viewer</span>
-        <span class="muted">Calculated on your device. Shared links include plan data.</span>
+        <span>Mantissa · Retirement Lab</span>
+        <span class="muted">
+          Calculated locally on your device. Shared links include plan data.
+        </span>
       </footer>
     </div>
   );
 }
 
 function navigate(path: string) {
-  // Hash navigation: setting hash triggers the hashchange event.
   window.location.hash = path.replace(/^\//, "");
 }

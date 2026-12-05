@@ -106,3 +106,33 @@ jobs:
           rows = json.loads(Path("projection.json").read_text())
           assert rows, "clean-install projection returned no rows"
           PY
+
+  web:
+    name: Web lint, typecheck, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web deps
+        working-directory: web
+        run: npm ci
+      - name: Biome lint and format check
+        working-directory: web
+        run: npm run lint
+      - name: Typecheck
+        working-directory: web
+        run: npm run typecheck
+      - name: Unit and integration tests
+        working-directory: web
+        run: npm test
+      - name: Production Vite build
+        working-directory: web
+        env:
+          VITE_BASE: /mantissa/
+        run: npm run build

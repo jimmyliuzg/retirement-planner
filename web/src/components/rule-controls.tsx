@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { getPath, setPath } from "../lib/config-edit";
-import { configFieldId, type ConfigObject } from "../lib/guided-editor";
+import { type ConfigObject, configFieldId } from "../lib/guided-editor";
 import type { PlanStore } from "../state/plan-store";
 
 const OWNER_LABELS = { primary: "You", spouse: "Partner" } as const;

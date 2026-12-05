@@ -1,183 +1,203 @@
 {
-  "name": "Default Retirement Plan",
-  "description": "A baseline retirement plan with reasonable assumptions based on historical data and forward-looking estimates.",
-  "_comment": "All return rates are REAL (inflation-adjusted). Medical inflation is NOMINAL.",
+  "name": "Sample Plan — Couple Retiring at 65 (Fictional)",
+  "description": "Completely fabricated illustrative household retiring at age 65 with diversified accounts, Social Security, flexible discretionary spending, and healthcare age adjustments.",
+  "start_year": 2027,
+  "balance_date": "2027-01-01",
   "primary": {
-    "name": "Primary Person",
-    "birth_date": "1990-01-01",
-    "retirement_date": "2030-01-01",
-    "longevity_age": 90
+    "name": "Person A (Sample)",
+    "birth_date": "1982-01-01",
+    "retirement_date": "2047-01-01",
+    "longevity_age": 92
   },
   "spouse": {
-    "name": "Spouse",
-    "birth_date": "1990-01-01",
-    "retirement_date": "2030-01-01",
-    "longevity_age": 90
+    "name": "Person B (Sample)",
+    "birth_date": "1984-01-01",
+    "retirement_date": "2049-01-01",
+    "longevity_age": 94
   },
   "economic": {
-    "_comment": "Conservative defaults — use historical medians, not optimistic projections",
     "inflation": 0.025,
     "medical_inflation": 0.04,
-    "housing_appreciation": 0.035,
-    "investment_return_mean": 0.07,
-    "investment_return_volatility": 0.15
+    "housing_appreciation": 0.03,
+    "equity_real_return": 0.06,
+    "bond_real_return": 0.02
   },
   "accounts": [
     {
-      "_comment": "Diversified portfolio — adjust to your allocation",
+      "id": "checking_joint",
+      "name": "Emergency Checking",
+      "type": "checking",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "asset_class": "cash",
+      "balance": 45000,
+      "cost_basis": 45000,
+      "investment_income_profile": "cash"
+    },
+    {
+      "id": "brokerage_joint",
+      "name": "Taxable Brokerage",
+      "type": "brokerage",
+      "tax_treatment": "taxable",
+      "owner": "primary",
+      "balance": 240000,
+      "cost_basis": 175000,
+      "investment_income_profile": "stock_index",
+      "contribution_priority": 3,
+      "annual_contribution_cap": 0
+    },
+    {
       "id": "401k_primary",
-      "name": "401k - Primary",
+      "name": "401(k) — Person A",
       "type": "401k",
       "tax_treatment": "pre_tax",
-      "balance": 1500000,
-      "growth_rate": 0.07
+      "owner": "primary",
+      "balance": 420000,
+      "contribution_priority": 1,
+      "annual_contribution_cap": 23500
     },
     {
       "id": "401k_spouse",
-      "name": "401k - Spouse",
+      "name": "401(k) — Person B",
       "type": "401k",
       "tax_treatment": "pre_tax",
-      "balance": 100000,
-      "growth_rate": 0.07
+      "owner": "spouse",
+      "balance": 310000,
+      "contribution_priority": 2,
+      "annual_contribution_cap": 23500
     },
     {
       "id": "roth_ira_primary",
-      "name": "Roth IRA - Primary",
+      "name": "Roth IRA — Person A",
       "type": "roth_ira",
       "tax_treatment": "roth",
-      "balance": 50000,
-      "growth_rate": 0.07
+      "owner": "primary",
+      "balance": 95000,
+      "roth_contribution_basis": 52000,
+      "roth_first_contribution_year": 2016
     },
     {
       "id": "roth_ira_spouse",
-      "name": "Roth IRA - Spouse",
+      "name": "Roth IRA — Person B",
       "type": "roth_ira",
       "tax_treatment": "roth",
-      "balance": 50000,
-      "growth_rate": 0.07
+      "owner": "spouse",
+      "balance": 80000,
+      "roth_contribution_basis": 46000,
+      "roth_first_contribution_year": 2017
     },
     {
-      "id": "trad_ira",
-      "name": "Traditional IRA",
-      "type": "trad_ira",
-      "tax_treatment": "pre_tax",
-      "balance": 25000,
-      "growth_rate": 0.07
-    },
-    {
-      "id": "hsa",
-      "name": "HSA",
+      "id": "hsa_primary",
+      "name": "HSA — Family",
       "type": "hsa",
       "tax_treatment": "tax_exempt",
-      "balance": 15000,
-      "growth_rate": 0.07
-    },
-    {
-      "id": "brokerage",
-      "name": "Brokerage - Taxable",
-      "type": "brokerage",
-      "tax_treatment": "taxable",
-      "balance": 100000,
-      "growth_rate": 0.07
-    },
-    {
-      "id": "checking",
-      "name": "Checking / Emergency Fund",
-      "type": "checking",
-      "tax_treatment": "taxable",
-      "balance": 25000,
-      "growth_rate": 0.015
+      "owner": "primary",
+      "balance": 32000
     }
   ],
+  "savings_order": ["401k_primary", "401k_spouse", "brokerage_joint"],
+  "surplus_account_id": "brokerage_joint",
   "income_streams": [
     {
       "id": "salary_primary",
-      "name": "Salary - Primary",
+      "name": "Salary — Person A",
       "owner": "primary",
-      "monthly_amount": 10000,
-      "start_date": "2024-01-01",
-      "end_date": "2030-01-01",
-      "growth_rate": 0.03,
+      "monthly_amount": 11500,
+      "start_date": "2027-01-01",
+      "end_date": "2047-01-01",
+      "growth_rate": 0.015,
       "is_w2": true
     },
     {
       "id": "salary_spouse",
-      "name": "Salary - Spouse",
+      "name": "Salary — Person B",
       "owner": "spouse",
-      "monthly_amount": 8000,
-      "start_date": "2024-01-01",
-      "end_date": "2030-01-01",
-      "growth_rate": 0.03,
+      "monthly_amount": 9500,
+      "start_date": "2027-01-01",
+      "end_date": "2049-01-01",
+      "growth_rate": 0.015,
       "is_w2": true
     }
   ],
   "expenses": [
     {
-      "_comment": "Conservative estimate — verify against your actual spending",
-      "id": "living",
-      "name": "All Living Expenses",
-      "monthly_amount": 5000,
-      "start_date": "2024-01-01",
-      "end_date": "2080-01-01",
+      "id": "living_essential",
+      "name": "Core Living Expenses",
+      "monthly_amount": 6500,
+      "start_date": "2027-01-01",
+      "end_date": "2078-12-31",
       "category": "general",
-      "is_must_spend": true
+      "is_must_spend": true,
+      "min_reduction": 0
     },
     {
-      "id": "travel",
-      "name": "Travel & Vacations",
-      "monthly_amount": 800,
-      "start_date": "2024-01-01",
-      "end_date": "2080-01-01",
-      "category": "discretionary",
+      "id": "travel_discretionary",
+      "name": "Travel & Dining",
+      "monthly_amount": 1400,
+      "start_date": "2027-01-01",
+      "end_date": "2078-12-31",
+      "category": "travel",
       "is_must_spend": false,
-      "_comment": "Can cut 70% in stress scenarios — vacations are flexible"
+      "min_reduction": 0.6
     },
     {
-      "id": "hobbies",
-      "name": "Hobbies & Recreation",
-      "monthly_amount": 400,
-      "start_date": "2024-01-01",
-      "end_date": "2080-01-01",
-      "category": "discretionary",
+      "id": "hobbies_discretionary",
+      "name": "Hobbies & Discretionary",
+      "monthly_amount": 600,
+      "start_date": "2027-01-01",
+      "end_date": "2078-12-31",
+      "category": "general",
       "is_must_spend": false,
-      "_comment": "Can cut 50% in stress scenarios"
+      "min_reduction": 0.5
     },
     {
-      "id": "healthcare",
-      "name": "Healthcare & Medical",
-      "monthly_amount": 1000,
-      "start_date": "2024-01-01",
-      "end_date": "2080-01-01",
+      "id": "healthcare_base",
+      "name": "Healthcare & Insurance",
+      "monthly_amount": 900,
+      "start_date": "2027-01-01",
+      "end_date": "2078-12-31",
       "category": "medical",
       "is_must_spend": true,
-      "_comment": "Base healthcare — age events will increase this at 65"
+      "min_reduction": 0
     }
   ],
   "age_events": [
     {
       "trigger_age": 65,
-      "expense_id": "healthcare",
-      "new_monthly_amount": 2500,
-      "duration_years": -1,
-      "_comment": "Healthcare costs jump at 65 — Medicare gaps, supplemental insurance"
+      "expense_id": "healthcare_base",
+      "new_monthly_amount": 1600,
+      "duration_years": -1
     },
     {
-      "trigger_age": 75,
-      "expense_id": "healthcare",
-      "new_monthly_amount": 4000,
-      "duration_years": -1,
-      "_comment": "Long-term care and increased medical needs at 75+"
+      "trigger_age": 78,
+      "expense_id": "healthcare_base",
+      "new_monthly_amount": 2600,
+      "duration_years": -1
     }
   ],
+  "social_security": {
+    "primary_benefit_at_67": 3100,
+    "primary_claiming_age": 67,
+    "spouse_benefit_at_67": 2700,
+    "spouse_claiming_age": 67
+  },
+  "glidepath": {
+    "equity_by_age": {
+      "35": 0.85,
+      "50": 0.7,
+      "65": 0.55,
+      "85": 0.45
+    },
+    "pre_retirement_years": 5,
+    "post_retirement_years": 5,
+    "tent_equity_pct": 0.45,
+    "tent_ramp_years": 5
+  },
   "mortgages": [],
   "windfalls": [],
-  "legacy_goal": 1000000,
-  "state": "CA",
-  "_notes": {
-    "investment_returns": "7% real is the historical S&P 500 average (1926-2023). Use 6% for conservative planning, 5% for very conservative.",
-    "expense_tracking": "Track your actual spending for 6+ months before planning. Budgeting tools often underestimate actual spending.",
-    "sequence_risk": "The first 5-10 years of retirement are most critical. A bad market early can derail even well-funded plans.",
-    "healthcare": "Medical inflation consistently exceeds general inflation by 1-2%. Budget separately for healthcare costs.",
-    "taxes": "This model does NOT include taxes in expenses. Add your expected tax burden separately."
-  }
+  "withdrawal_strategy": "guardrails",
+  "withdrawal_access_policy": "penalty_free",
+  "monetary_convention": "real",
+  "legacy_goal": 500000,
+  "state": "CA"
 }

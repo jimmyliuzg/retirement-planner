@@ -1,10 +1,10 @@
 import { fmtMoney, fmtPct } from "../lib/format";
 import {
   type ReviewAccount,
-  summarizePlan,
   TREATMENT_LABELS,
-  treatmentKey,
   type TreatmentKey,
+  summarizePlan,
+  treatmentKey,
 } from "../lib/plan-review";
 
 interface PlanReviewProps {
@@ -17,8 +17,12 @@ interface PlanReviewProps {
 export function PlanReview({ config, sims, onRun }: PlanReviewProps) {
   const review = summarizePlan(config);
   const root = config as Record<string, unknown>;
-  const basicAssumptions = review.assumptions.filter(([key, value]) => value === null || typeof value !== "object");
-  const advancedAssumptions = review.assumptions.filter(([, value]) => value !== null && typeof value === "object");
+  const basicAssumptions = review.assumptions.filter(
+    ([key, value]) => value === null || typeof value !== "object",
+  );
+  const advancedAssumptions = review.assumptions.filter(
+    ([, value]) => value !== null && typeof value === "object",
+  );
 
   return (
     <section class="config-review">
@@ -36,7 +40,12 @@ export function PlanReview({ config, sims, onRun }: PlanReviewProps) {
         </button>
       </header>
 
-      {typeof root.state === "string" && root.state.toUpperCase() !== "CA" && <p class="coverage-notice" role="status">State income tax is not modeled for {root.state} and will be zero. Only California state income tax is currently modeled. Results may overstate available spending.</p>}
+      {typeof root.state === "string" && root.state.toUpperCase() !== "CA" && (
+        <output class="coverage-notice">
+          State income tax is not modeled for {root.state} and will be zero. Only California state
+          income tax is currently modeled. Results may overstate available spending.
+        </output>
+      )}
       <section class="review-stats" aria-label="Current financial snapshot">
         <Stat label="Current assets" value={fmtMoney(review.totalAssets)} />
         <Stat
@@ -56,10 +65,21 @@ export function PlanReview({ config, sims, onRun }: PlanReviewProps) {
         <SectionTitle title="Household & plan settings" detail={review.household.join(" · ")} />
         <div class="review-columns">
           <ValueList entries={basicAssumptions} />
-          <div>{["primary", "spouse"].map((key) => {
-            const person = root[key] as Record<string, unknown> | null;
-            return person && <div key={key}><h3>{text(person.name) || label(key)}</h3><ValueList entries={Object.entries(person).filter(([field]) => field !== "name")} /></div>;
-          })}</div>
+          <div>
+            {["primary", "spouse"].map((key) => {
+              const person = root[key] as Record<string, unknown> | null;
+              return (
+                person && (
+                  <div key={key}>
+                    <h3>{text(person.name) || label(key)}</h3>
+                    <ValueList
+                      entries={Object.entries(person).filter(([field]) => field !== "name")}
+                    />
+                  </div>
+                )
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -132,13 +152,22 @@ export function PlanReview({ config, sims, onRun }: PlanReviewProps) {
       <section class="review-grid">
         <ConfigSection title="Income streams" items={review.incomeStreams} />
         <ConfigSection title="Expenses" items={review.expenses} />
-        {review.mortgages.length > 0 && <ConfigSection title="Mortgages & debts" items={review.mortgages} />}
-        {review.events.filter(([, items]) => items.length > 0).map(([name, items]) => (
-          <ConfigSection key={name} title={label(name)} items={items} />
-        ))}
+        {review.mortgages.length > 0 && (
+          <ConfigSection title="Mortgages & debts" items={review.mortgages} />
+        )}
+        {review.events
+          .filter(([, items]) => items.length > 0)
+          .map(([name, items]) => (
+            <ConfigSection key={name} title={label(name)} items={items} />
+          ))}
       </section>
 
-      {advancedAssumptions.length > 0 && <details class="panel review-detail"><summary>Detailed model assumptions</summary><ValueList entries={advancedAssumptions} /></details>}
+      {advancedAssumptions.length > 0 && (
+        <details class="panel review-detail">
+          <summary>Detailed model assumptions</summary>
+          <ValueList entries={advancedAssumptions} />
+        </details>
+      )}
       {review.unknownEntries.length > 0 && (
         <section class="panel">
           <SectionTitle title="Additional configured data" detail="Preserved for the engine" />
@@ -215,17 +244,37 @@ function ValueList({ entries }: { entries: Array<[string, unknown]> }) {
 function Value({ field, value }: { field: string; value: unknown }) {
   if (typeof value === "number") {
     if (/year|age/i.test(field)) return <>{String(value)}</>;
-    if (/rate|fraction|share|pct|inflation|return|reduction|appreciation/i.test(field)) return <>{fmtPct(value)}</>;
-    if (/amount|balance|basis|contribution|legacy goal|legacy_goal|payment|principal/i.test(field)) return <>{fmtMoney(value)}</>;
+    if (/rate|fraction|share|pct|inflation|return|reduction|appreciation/i.test(field))
+      return <>{fmtPct(value)}</>;
+    if (/amount|balance|basis|contribution|legacy goal|legacy_goal|payment|principal/i.test(field))
+      return <>{fmtMoney(value)}</>;
     return <>{String(value)}</>;
   }
   if (typeof value === "boolean") return <>{value ? "Yes" : "No"}</>;
   if (typeof value === "string") {
-    const labels: Record<string, string> = { fixed: "Fixed spending", dynamic: "Adjust to portfolio health", guardrails: "Portfolio guardrails", penalty_free: "Penalty-free withdrawals", allow_penalties: "Allow early-withdrawal penalties", real: "Today’s purchasing power", nominal: "Future dollars" };
+    const labels: Record<string, string> = {
+      fixed: "Fixed spending",
+      dynamic: "Adjust to portfolio health",
+      guardrails: "Portfolio guardrails",
+      penalty_free: "Penalty-free withdrawals",
+      allow_penalties: "Allow early-withdrawal penalties",
+      real: "Today’s purchasing power",
+      nominal: "Future dollars",
+    };
     return <>{labels[value] ?? value}</>;
   }
   if (value === null) return <>None</>;
-  if (Array.isArray(value)) return <>{value.map((item, index) => <span key={index}>{index > 0 ? ", " : ""}<Value field={field} value={item} /></span>)}</>;
+  if (Array.isArray(value))
+    return (
+      <>
+        {value.map((item, index) => (
+          <span key={`${field}-${JSON.stringify(item)}-${index}`}>
+            {index > 0 ? ", " : ""}
+            <Value field={field} value={item} />
+          </span>
+        ))}
+      </>
+    );
   return <ValueList entries={Object.entries(value as Record<string, unknown>)} />;
 }
 

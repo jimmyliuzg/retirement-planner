@@ -43,7 +43,10 @@ let bootstrapPromise: Promise<void> | null = null;
 let pyodide: PyodideLike | null = null;
 
 async function loadPyodideScript(): Promise<void> {
-  const scope = globalThis as typeof globalThis & { loadPyodide?: Window["loadPyodide"]; importScripts?: (...urls: string[]) => void };
+  const scope = globalThis as typeof globalThis & {
+    loadPyodide?: Window["loadPyodide"];
+    importScripts?: (...urls: string[]) => void;
+  };
   if (scope.loadPyodide) return;
   if (typeof document === "undefined") {
     if (!scope.importScripts) throw new Error("Python worker could not load its runtime");
@@ -59,13 +62,15 @@ async function loadPyodideScript(): Promise<void> {
   });
 }
 
+declare const __MANTISSA_VERSION__: string | undefined;
+
 function wheelUrl(): string {
-  // Vite injects import.meta.env.BASE_URL; default to "/" for dev.
+  // Vite injects import.meta.env.BASE_URL and __MANTISSA_VERSION__ from
+  // src/retirement_planner/__init__.py so the wheel filename stays in sync.
   const baseRaw = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
   const base = baseRaw.replace(/\/$/, "");
-  // Version is hardcoded for v1. Bump when shipping a new mantissa release.
-  // The wheel filename comes from pyproject.toml's [project] name = "mantissa".
-  return `${base}/vendor/mantissa-0.2.0-py3-none-any.whl`;
+  const version = typeof __MANTISSA_VERSION__ === "string" ? __MANTISSA_VERSION__ : "0.2.0";
+  return `${base}/vendor/mantissa-${version}-py3-none-any.whl`;
 }
 
 export const pyodideEngine: Engine = {
@@ -76,7 +81,8 @@ export const pyodideEngine: Engine = {
     if (bootstrapPromise) return bootstrapPromise;
     bootstrapPromise = (async () => {
       await loadPyodideScript();
-      const load = (globalThis as typeof globalThis & { loadPyodide?: Window["loadPyodide"] }).loadPyodide;
+      const load = (globalThis as typeof globalThis & { loadPyodide?: Window["loadPyodide"] })
+        .loadPyodide;
       if (!load) throw new Error("Python runtime did not load");
       const runtime = await load({ indexURL: PYODIDE_CDN });
 
@@ -134,6 +140,37 @@ mc = MonteCarloEngine(planner).run(
 def _norm_pctile(mc, p):
     return {"percentile": p, "value": mc.get(f"p{p}_final_nw", 0.0)}
 
+_acct_tax = {a.id: getattr(a, "tax_treatment", "other") for a in planner.scenario.accounts}
+
+def _bucket_balances(balances):
+    buckets = {"preTax": 0.0, "roth": 0.0, "taxable": 0.0, "taxExempt": 0.0, "other": 0.0}
+    if not isinstance(balances, dict):
+        return buckets
+    for aid, val in balances.items():
+        t = str(_acct_tax.get(aid, "other")).lower()
+        amt = float(val or 0.0)
+        if t in ("pre_tax", "pre-tax", "deferred"):
+            buckets["preTax"] += amt
+        elif t in ("roth", "tax_free", "tax-free"):
+            buckets["roth"] += amt
+        elif t in ("taxable",):
+            buckets["taxable"] += amt
+        elif t in ("tax_exempt", "tax-exempt", "exempt"):
+            buckets["taxExempt"] += amt
+        else:
+            buckets["other"] += amt
+    return buckets
+
+def _sum_or_float(value):
+    if isinstance(value, dict):
+        return float(sum(float(v or 0.0) for v in value.values()))
+    return float(value or 0.0)
+
+def _num_dict(value):
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): float(v or 0.0) for k, v in value.items() if float(v or 0.0) != 0.0}
+
 result = {
     "runMetadata": mc.get("run_metadata"),
     "outcomes": mc["outcomes"],
@@ -173,7 +210,23 @@ result = {
             "netWorth": r.get("net_worth", 0.0),
             "netCashFlow": r.get("net_cash_flow", 0.0),
             "accessibleSpendingBalance": r.get("accessible_spending_balance", 0.0),
+            "restrictedSpendingBalance": r.get("restricted_spending_balance"),
             "accessShortfall": r.get("access_shortfall", 0.0),
+            "balancesByTreatment": _bucket_balances(r.get("account_balances")),
+            "totalAssets": float(r.get("total_assets", 0.0) or 0.0),
+            "totalLiabilities": float(r.get("total_liabilities", 0.0) or 0.0),
+            "withdrawals": _sum_or_float(r.get("withdrawals")),
+            "contributions": _sum_or_float(r.get("contributions")),
+            "incomeBySource": _num_dict(r.get("income_by_source")),
+            "expensesByCategory": _num_dict(r.get("expenses_by_category")),
+            "magiNominal": float(r.get("magi_nominal", 0.0) or 0.0),
+            "ordinaryIncomeNominal": float(r.get("ordinary_income_nominal", 0.0) or 0.0),
+            "qualifiedDividendsNominal": float(r.get("qualified_dividends_nominal", 0.0) or 0.0),
+            "capitalGainsNominal": float(r.get("capital_gains_nominal", 0.0) or 0.0),
+            "acaSubsidy": float(r.get("aca_subsidy", 0.0) or 0.0),
+            "filingStatus": str(r.get("filing_status", "")),
+            "estateTax": float(r.get("estate_tax", 0.0) or 0.0),
+            "netWorthAfterEstate": r.get("net_worth_after_estate"),
         }
         for r in project
     ],

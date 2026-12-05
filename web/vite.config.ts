@@ -1,13 +1,24 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { URL, fileURLToPath } from "node:url";
 import preact from "@preact/preset-vite";
-import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+
+function readMantissaVersion(): string {
+  const initPath = fileURLToPath(new URL("../src/retirement_planner/__init__.py", import.meta.url));
+  const match = readFileSync(initPath, "utf-8").match(/^__version__\s*=\s*["']([^"']+)["']/m);
+  return match?.[1] ?? "0.2.0";
+}
 
 // Mantissa web is served from /<base>/ on GitHub Pages. The base path is
 // read from VITE_BASE at build time, defaulting to "/" for local dev.
 const base = process.env.VITE_BASE ?? "/";
+const mantissaVersion = readMantissaVersion();
 
 export default defineConfig({
   base,
+  define: {
+    __MANTISSA_VERSION__: JSON.stringify(mantissaVersion),
+  },
   plugins: [preact()],
   resolve: {
     alias: {

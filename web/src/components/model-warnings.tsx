@@ -3,11 +3,15 @@ import type { Warning } from "../engine/types";
 export function ModelWarnings({ warnings }: { warnings: Warning[] }) {
   if (!warnings?.length) return null;
   return (
-    <section class="panel" aria-label="Model limitations">
-      <h2>Model limitations</h2>
+    <section class="panel panel--warnings" aria-label="Model limitations">
+      <h2>
+        Model limitations <span class="pill">{warnings.length}</span>
+      </h2>
       <ul>
-        {warnings.map((warning, index) => (
-          <li key={index}>{warning.message}</li>
+        {warnings.map((warning) => (
+          <li key={`${warning.category}-${warning.year ?? "all"}-${warning.message}`}>
+            {warning.message}
+          </li>
         ))}
       </ul>
     </section>

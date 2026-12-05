@@ -12,7 +12,7 @@ import type { EngineState } from "../state/plan-store";
 export function RunProgress({ state, sims }: { state: EngineState; sims: number }) {
   if (state.kind !== "loading" && state.kind !== "running") return null;
   return (
-    <div class="run-progress" role="status" aria-live="polite">
+    <output class="run-progress" aria-live="polite">
       <div class="run-progress-bar" aria-hidden="true">
         <span />
       </div>
@@ -28,7 +28,7 @@ export function RunProgress({ state, sims }: { state: EngineState; sims: number 
           </p>
         </div>
       </div>
-    </div>
+    </output>
   );
 }
 
@@ -36,10 +36,10 @@ export function RunProgress({ state, sims }: { state: EngineState; sims: number 
 export function RunBadge({ state }: { state: EngineState }) {
   if (state.kind === "running" || state.kind === "loading") {
     return (
-      <span class="run-badge run-badge--busy" role="status" aria-live="polite">
+      <output class="run-badge run-badge--busy" aria-live="polite">
         <span class="spinner spinner--small" aria-hidden="true" />
         {state.kind === "loading" ? "loading engine…" : "running…"}
-      </span>
+      </output>
     );
   }
   if (state.kind === "ready") return <span class="run-badge run-badge--ready">ready</span>;
