@@ -109,7 +109,7 @@ export function ConfigDrawer({ store }: { store: PlanStore }) {
           {field({
             path: "state",
             label: "State (2-letter)",
-            hint: "State income tax is modeled for California only. Other selections currently omit state income tax.",
+            hint: "Full model for CA, 0% for no-tax states (with WA LTCG), and simplified schedules for 25 major states + DC.",
           })}
           {field({
             path: "monetary_convention",

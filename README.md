@@ -289,8 +289,10 @@ Key modules include:
 | Module | Responsibility |
 |---|---|
 | `engine.py` | Main retirement planning and simulation flow |
+| `projection/withdrawals.py`, `projection/tax_eval.py` | Tax-efficient withdrawal engine, RMD table, aggregate basis tracker, and optimizer tax evaluator |
+| `config/loader.py`, `config/validation.py`, `config/readiness.py` | JSON plan parsing, schema validation, and input-readiness resolution |
 | `models.py` | Scenario, household, account, income, expense, and event models |
-| `tax_law.py` | Tax-law calculations and tax policy data |
+| `tax_law.py`, `state_tax.py` | Federal, California, and multi-state income-tax calculations and policy data |
 | `tax_lots.py` | Tax-lot tracking and realized-gain calculations |
 | `optimizer.py` | Withdrawal and Roth-conversion decision logic |
 | `portfolio.py` | Multi-asset return model, stress paths, allocation, and rebalancing |

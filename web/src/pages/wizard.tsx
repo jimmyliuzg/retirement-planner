@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { fmtMoney } from "../lib/format";
+import { stateTaxNotice } from "../lib/state-tax";
 import { DEFAULT_ANSWERS, type WizardAnswers, buildSlimConfig, savingsTotal } from "../slim/types";
 
 const STEPS: ReadonlyArray<{
@@ -549,8 +550,8 @@ function Step({ stepKey, answers, onChange }: StepProps) {
       return (
         <StepGroup title="State of residence">
           <p class="muted small">
-            Pick the state you’ll retire in. California is currently the only state with a modeled
-            state income tax.
+            Pick the state you’ll retire in. Full rules are modeled for California, zero income tax
+            for no-tax states, and simplified schedules for 25 other major states + DC.
           </p>
           <label class="row">
             <span>State</span>
@@ -565,11 +566,8 @@ function Step({ stepKey, answers, onChange }: StepProps) {
               ))}
             </select>
           </label>
-          {answers.state !== "CA" && (
-            <output class="coverage-notice">
-              State income tax is not modeled for {answers.state}; it will be zero in this estimate.
-              Federal taxes are still modeled. Results may overstate available spending.
-            </output>
+          {stateTaxNotice(answers.state) && (
+            <output class="coverage-notice">{stateTaxNotice(answers.state)}</output>
           )}
         </StepGroup>
       );
@@ -685,11 +683,8 @@ function Review({ answers, onEdit }: { answers: WizardAnswers; onEdit: (step: nu
           employment wages are modeled before that date.
         </p>
       )}
-      {answers.state !== "CA" && (
-        <p class="coverage-notice">
-          State income tax is not modeled for {answers.state} and will be zero. Results may
-          overstate available spending.
-        </p>
+      {stateTaxNotice(answers.state) && (
+        <p class="coverage-notice">{stateTaxNotice(answers.state)}</p>
       )}
       <table class="review-table">
         <tbody>

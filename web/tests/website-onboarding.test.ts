@@ -91,24 +91,24 @@ describe("website onboarding reliability", () => {
     click("Next");
     expect(host.textContent).toContain("No employment income");
   });
-  it("warns about unsupported state coverage before results", () => {
+  it("discloses simplified and unmodeled state tax coverage before results", () => {
     sessionStorage.setItem(
       WIZARD_DRAFT_KEY,
       JSON.stringify({ step: 5, answers: { ...DEFAULT_ANSWERS, state: "NY" } }),
     );
     act(() => render(h(Wizard, {}), host));
-    expect(host.textContent).toContain("State income tax is not modeled for NY");
+    expect(host.textContent).toContain("State income tax for NY uses a simplified schedule");
     act(() =>
       render(
         h(PlanReview, {
-          config: buildSlimConfig({ ...DEFAULT_ANSWERS, state: "NY" }),
+          config: buildSlimConfig({ ...DEFAULT_ANSWERS, state: "VT" }),
           sims: 1000,
           onRun() {},
         }),
         host,
       ),
     );
-    expect(host.textContent).toContain("State income tax is not modeled for NY");
+    expect(host.textContent).toContain("State income tax is not modeled for VT");
     expect(host.textContent).not.toContain("$2.0k");
     expect(host.querySelector(".value-list")?.textContent).toContain(
       String(new Date().getFullYear() + 1),

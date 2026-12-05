@@ -6,6 +6,7 @@ import {
   summarizePlan,
   treatmentKey,
 } from "../lib/plan-review";
+import { stateTaxNotice } from "../lib/state-tax";
 
 interface PlanReviewProps {
   config: unknown;
@@ -40,11 +41,8 @@ export function PlanReview({ config, sims, onRun }: PlanReviewProps) {
         </button>
       </header>
 
-      {typeof root.state === "string" && root.state.toUpperCase() !== "CA" && (
-        <output class="coverage-notice">
-          State income tax is not modeled for {root.state} and will be zero. Only California state
-          income tax is currently modeled. Results may overstate available spending.
-        </output>
+      {typeof root.state === "string" && stateTaxNotice(root.state) && (
+        <output class="coverage-notice">{stateTaxNotice(root.state)}</output>
       )}
       <section class="review-stats" aria-label="Current financial snapshot">
         <Stat label="Current assets" value={fmtMoney(review.totalAssets)} />

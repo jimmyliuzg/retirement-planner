@@ -144,10 +144,10 @@ def test_config_parser_preserves_surplus_account_id(tmp_path):
     assert planner.scenario.surplus_account_id == "brokerage"
 
 
-def test_non_california_warning_names_omitted_state_income_tax_only():
-    planner = RetirementPlanner(_direct_scenario([], state="WA"))
+def test_unmodeled_state_warning_names_omitted_state_income_tax_only():
+    planner = RetirementPlanner(_direct_scenario([], state="VT"))
 
-    assert any("State income tax is modeled only for California" in warning
+    assert any("State income tax is not modeled for VT" in warning
                and "omits state income tax" in warning
                for warning in planner.model_warnings)
     assert not any("investment distributions are not modeled" in warning.lower()
@@ -156,8 +156,20 @@ def test_non_california_warning_names_omitted_state_income_tax_only():
                for warning in planner.model_warnings)
 
 
+def test_modeled_and_zero_tax_state_warnings():
+    wa_planner = RetirementPlanner(_direct_scenario([], state="WA"))
+    assert any("Washington has no broad state income tax" in w for w in wa_planner.model_warnings)
+    assert not any("omits state income tax" in w for w in wa_planner.model_warnings)
+
+    tx_planner = RetirementPlanner(_direct_scenario([], state="TX"))
+    assert not any("state income tax" in w.lower() for w in tx_planner.model_warnings)
+
+    ny_planner = RetirementPlanner(_direct_scenario([], state="NY"))
+    assert any("New York (NY)" in w and "simplified" in w for w in ny_planner.model_warnings)
+
+
 def test_california_has_no_unsupported_state_tax_warning():
     planner = RetirementPlanner(_direct_scenario([], state="CA"))
 
-    assert not any("State income tax is modeled only for California" in warning
+    assert not any("State income tax is not modeled" in warning
                    for warning in planner.model_warnings)
